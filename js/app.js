@@ -56,7 +56,9 @@ const App = {
       } catch (bgErr) {
         console.warn("data/backgrounds.json indisponivel", bgErr);
       }
-      /* Medalhas: tambem opcional (tools/export_medals.py). */
+      /* Medalhas: a aba saiu do site (04/12/2026), mas o esqueleto continua
+         carregado porque o .xlsx que o site le e escreve ainda tem a aba
+         "Medalhas" - sem ele as marcas de medalha do usuario se perderiam. */
       try {
         const mdRes = await fetch("data/medals.json");
         if (mdRes.ok) this.medals = await mdRes.json();
@@ -84,7 +86,7 @@ const App = {
   /* Cada aba tem seu endereço (#gamedex, #lists/shiny...): F5 volta pra
      mesma aba e o Voltar do navegador anda entre as abas. O pedaço depois
      da barra é a categoria escolhida dentro de Faltantes / Pokédex. */
-  VIEWS: ["dashboard", "gamedex", "lists", "living", "backgrounds", "medals", "timeline", "data"],
+  VIEWS: ["dashboard", "gamedex", "lists", "living", "backgrounds", "timeline", "data"],
   medals: null,   // data/medals.json (esqueleto das medalhas), carregado em boot()
 
   readHash() {
@@ -184,7 +186,6 @@ const App = {
     else if (this.view === "lists") Lists.render(main, params);
     else if (this.view === "living") Living.render(main);
     else if (this.view === "backgrounds") Backgrounds.render(main);
-    else if (this.view === "medals") Medals.render(main);
     else if (this.view === "timeline") Timeline.render(main);
     else if (this.view === "data") {
       DataPanel.render(main);
