@@ -934,6 +934,7 @@ NAME_PT = {
     "location-background-npb-2026-mynavi-allstar": "NPB 2026 Mynavi AllStar",
     "location-background-rpj": "Red Pokémon Jet",
     "location-background-gpj": "Green Pokémon Jet",
+    "location-background-bpj": "Blue Pokémon Jet",
     "location-background-pok-xciting-malaysia": "PokéXciting! Malásia",
     "location-background-pok-xciting-taiwan": "PokéXciting! Taiwan",
     "location-background-pok-xciting-singapore": "PokéXciting! Singapura",
@@ -1005,6 +1006,7 @@ NAME_PT = {
     "special-background-patterns-of-the-wild": "Padrões da Natureza",
     # 2026-11-03
     "special-background-dia-de-muertos-2026": "Día de Muertos 2026",
+    "special-background-champions": "Celebração de Pokémon Champions",
     "location-background-2026-comic-con-malaga": "Málaga, Espanha",
     "location-background-nfl-arizona-cardinals-2026": "Arizona, EUA",
     "location-background-fc2026-seoul": "Seul, Coreia do Sul",
