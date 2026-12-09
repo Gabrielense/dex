@@ -183,6 +183,36 @@ const Store = {
     this.save();
     return on;
   },
+  /* Marca (ou desmarca) de uma vez vários Pokémon do MESMO background —
+     é o "marcar todos" do card da Dex de Fundos. Um único save() no fim,
+     em vez de um por sprite. -> quantos pares mudaram.
+     Marks (or unmarks) several Pokemon of the SAME background at once —
+     the card's "mark all" in the Background Dex. A single save() at the
+     end instead of one per sprite. -> how many pairs changed. */
+  setBackgroundMarks(bgId, pokemonIds, on) {
+    return this._setBgMarks(this.backgroundMarks, bgId, pokemonIds, on);
+  },
+  setBackgroundShinyMarks(bgId, pokemonIds, on) {
+    return this._setBgMarks(this.backgroundShinyMarks, bgId, pokemonIds, on);
+  },
+  _setBgMarks(store, bgId, pokemonIds, on) {
+    let m = store[bgId];
+    if (!m) {
+      if (!on) return 0;
+      m = store[bgId] = {};
+    }
+    let changed = 0;
+    for (const id of pokemonIds) {
+      const had = !!m[id];
+      if (had === !!on) continue;
+      if (on) m[id] = 1; else delete m[id];
+      changed++;
+    }
+    if (Object.keys(m).length === 0) delete store[bgId];
+    if (changed) { this.meta.dirty = true; this.save(); }
+    return changed;
+  },
+
   /* Substitui tudo (usado pela importação — planilha ou backup .json). */
   replaceAllBackgroundMarks(marks) {
     this.backgroundMarks = marks || Object.create(null);

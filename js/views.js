@@ -1485,6 +1485,9 @@ const Backgrounds = {
     const info = el("div", "bg-info");
     info.append(nameBox, progress);
     card.appendChild(info);
+    /* o botao de marcar/desmarcar o fundo inteiro entra aqui, depois do
+       contador - criado mais abaixo, quando ja sabemos quais sprites sao
+       marcaveis (ver markable). */
 
     if (bg.events && bg.events.length) {
       let text = bgEventNames(bg);
@@ -1497,7 +1500,32 @@ const Backgrounds = {
 
     const hasMark = shiny ? Store.hasBackgroundShinyMark.bind(Store) : Store.hasBackgroundMark.bind(Store);
     const toggleMark = shiny ? Store.toggleBackgroundShinyMark.bind(Store) : Store.toggleBackgroundMark.bind(Store);
+    const setMarks = shiny ? Store.setBackgroundShinyMarks.bind(Store) : Store.setBackgroundMarks.bind(Store);
     const canMark = !Store.isEmpty();
+    /* sprites que dao pra marcar nesta aba (os brilhantes indisponiveis
+       ficam de fora) - e exatamente sobre estes que o "marcar todos" age,
+       pra nunca inventar uma marca impossivel. */
+    const markable = [];
+    let allBtn = null;
+    const syncAllBtn = () => {
+      if (!allBtn) return;
+      const on = markable.length > 0 && markable.every(m => hasMark(bg.id, m.id));
+      allBtn.classList.toggle("is-on", on);
+      allBtn.setAttribute("aria-pressed", String(on));
+      const label = t(on ? "bg.unmarkAll" : "bg.markAll");
+      allBtn.title = label;
+      allBtn.setAttribute("aria-label", label);
+    };
+    /* contador + classes do card depois de qualquer mudanca de marca -
+       de propósito NÃO reconstroi o card inteiro, só o que mudou. */
+    const syncProgress = () => {
+      const n = bg.pokemon.filter(pp => hasMark(bg.id, pp.id)).length;
+      bg.caught = n;
+      progress.textContent = `${n} / ${total}`;
+      progress.classList.toggle("done", n === total);
+      card.classList.toggle("is-empty", n === 0);
+      syncAllBtn();
+    };
     const sprites = el("div", "bg-sprites");
     for (const p of bg.pokemon) {
       /* "+shadow" no final e um ID sintetico (mesma ideia do "+F"/"+S" ja
@@ -1530,16 +1558,13 @@ const Backgrounds = {
          quick nas outras telas. De propósito NÃO reconstroi o card
          inteiro, só o que mudou (ver monCard). */
       if (canMark && !unavailable) {
+        markable.push({ id: p.id, node: s });
         s.setAttribute("role", "button");
         s.tabIndex = 0;
         const toggle = () => {
           const on = toggleMark(bg.id, p.id);
           s.classList.toggle("got", on);
-          const nowCaught = bg.pokemon.filter(pp => hasMark(bg.id, pp.id)).length;
-          bg.caught = nowCaught;
-          progress.textContent = `${nowCaught} / ${total}`;
-          progress.classList.toggle("done", nowCaught === total);
-          card.classList.toggle("is-empty", nowCaught === 0);
+          syncProgress();
           App.markDirty();
         };
         s.addEventListener("click", toggle);
@@ -1550,6 +1575,24 @@ const Backgrounds = {
       sprites.appendChild(s);
     }
     card.appendChild(sprites);
+
+    /* Marcar/desmarcar o fundo inteiro de uma vez: com tudo marcado o
+       botao inverte e limpa, senao completa o que falta. Um unico save
+       (ver Store.setBackgroundMarks) e nenhum rerender. */
+    if (canMark && markable.length) {
+      allBtn = el("button", "bg-all");
+      allBtn.type = "button";
+      allBtn.appendChild(Icons.svg("checkAll", 14));
+      allBtn.addEventListener("click", () => {
+        const on = !(markable.every(m => hasMark(bg.id, m.id)));
+        setMarks(bg.id, markable.map(m => m.id), on);
+        for (const m of markable) m.node.classList.toggle("got", on);
+        syncProgress();
+        App.markDirty();
+      });
+      info.insertBefore(allBtn, progress);
+      syncAllBtn();
+    }
     return card;
   }
 };

@@ -539,7 +539,7 @@ select:focus,input:focus{outline:2px solid var(--lens-blue);outline-offset:1px}
   display:flex;align-items:baseline;justify-content:space-between;gap:8px;
   padding:9px 12px 3px;
 }
-.bg-name{font-size:13px;font-weight:700;line-height:1.25}
+.bg-name{flex:1 1 auto;min-width:0;font-size:13px;font-weight:700;line-height:1.25}
 .bg-tag{
   display:inline-block;margin-left:6px;padding:1px 6px;border-radius:99px;
   font-size:9.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;
@@ -551,6 +551,18 @@ select:focus,input:focus{outline:2px solid var(--lens-blue);outline-offset:1px}
   font-variant-numeric:tabular-nums;
 }
 .bg-progress.done{color:var(--ok)}
+/* marcar/desmarcar o fundo inteiro - fica entre o nome e o contador, no
+   mesmo peso visual dos sprites (so aparece com planilha carregada e com
+   mais de um Pokemon marcavel; ver Backgrounds.card). */
+.bg-all{
+  flex:none;align-self:flex-start;margin-top:-3px;display:flex;align-items:center;justify-content:center;
+  width:24px;height:24px;padding:0;border-radius:7px;cursor:pointer;
+  background:var(--panel2);border:1.5px solid var(--line);color:var(--dim);
+  transition:color .12s,border-color .12s,background .12s;
+}
+.bg-all:hover{color:var(--dex-red);border-color:var(--dex-red)}
+.bg-all.is-on{color:var(--ok);border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.bg-all.is-on:hover{color:var(--dex-red);border-color:var(--dex-red)}
 .bg-events{padding:0 12px 6px;line-height:1.35}
 .bg-sprites{display:flex;flex-wrap:wrap;gap:5px;padding:0 10px 11px}
 .bg-sprite{

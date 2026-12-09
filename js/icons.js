@@ -147,6 +147,13 @@ const Icons = (() => {
           'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
     check: '<path d="m5 12.5 4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.6" ' +
            'stroke-linecap="round" stroke-linejoin="round"/>',
+
+    /* Dois tiques — "marcar todos" (o botão do card da Dex de Fundos).
+       Two ticks — "mark all" (the Background Dex card's button). */
+    checkAll: '<path d="m2.5 13 4 4L14 8.5" fill="none" stroke="currentColor" stroke-width="2.4" ' +
+              'stroke-linecap="round" stroke-linejoin="round"/>' +
+              '<path d="m10 13 4 4L21.5 8.5" fill="none" stroke="currentColor" stroke-width="2.4" ' +
+              'stroke-linecap="round" stroke-linejoin="round" opacity=".6"/>',
     pencil: '<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17Z" fill="none" stroke="currentColor" ' +
             'stroke-width="2" stroke-linejoin="round"/><path d="m14.5 7 3 3" stroke="currentColor" stroke-width="2"/>',
     download: '<path d="M12 3.5v11M7.5 10.5 12 15l4.5-4.5" fill="none" stroke="currentColor" ' +
