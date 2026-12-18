@@ -44,6 +44,8 @@ const App = {
         })
       ]);
       Agg.init(sk, cats.categories, cats, evo);
+      /* eventos das estreias: opcional e sem travar a abertura */
+      RelEvents.load();
       /* categoria do endereço que não existe (link velho, digitado errado) */
       if (!Agg.byCat[Lists.state.cat]) Lists.state.cat = "pokemon";
 

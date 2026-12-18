@@ -743,6 +743,41 @@ const Agg = {
   }
 };
 
+/* Evento de cada estreia: o release_events.csv do Pokémon GO Rewind
+   (ID,Column,Date,Event), lido direto do GitHub como os sprites, então
+   chega aqui sem rebuild. Só vale quando a data gravada lá é a mesma da
+   planilha - se a data mudou, o evento antigo não serve mais.
+   IDs: fantasias de Pikachu têm 3 dígitos lá; as linhas +F da planilha
+   (fêmea de fantasia com gênero) herdam o evento da linha sem +F. */
+const RelEvents = {
+  URL: "https://raw.githubusercontent.com/Gabrielense/pogorewind/main/release_events.csv",
+  COL: { base: "Estreia", shiny: "Brilhante", shadow: "Sombroso",
+         shadowShiny: "Sombroso Brilhante", dmax: "Dinamax", dmaxShiny: "Dinamax Brilhante" },
+  map: null,
+  async load() {
+    try {
+      const r = await fetch(this.URL, { cache: "no-cache" });
+      if (!r.ok) return;
+      const m = Object.create(null);
+      for (const line of (await r.text()).split(/\r?\n/).slice(1)) {
+        const p = line.split(",");
+        if (p.length < 4) continue;
+        const [d, mo, y] = p[2].split("/");
+        m[p[0] + "|" + p[1]] = { date: `${y}-${mo}-${d}`, event: p.slice(3).join(",").trim() };
+      }
+      this.map = m;
+    } catch (err) {
+      console.warn("release_events.csv indisponivel", err);
+    }
+  },
+  of(entry, gate) {
+    if (!this.map || !this.COL[gate]) return "";
+    const id = entry.id.replace(/\+F$/, "").replace(/^(0025-00-00-)(\d\d)$/, "$10$2");
+    const hit = this.map[id + "|" + this.COL[gate]];
+    return hit && hit.date === entry.debut[gate] ? hit.event : "";
+  }
+};
+
 /* Qual marca corresponde a cada tipo de estreia (usado no filtro "só o que me falta") */
 const GATE_MARK = {
   base: "caught", shiny: "shiny", shadow: "shadow",

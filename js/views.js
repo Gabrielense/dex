@@ -959,8 +959,13 @@ function sheetHead(sheet, title, color) {
 const DayPanel = {
   open(iso, entries, gate) {
     openSheet(sheet => {
-      sheetHead(sheet, fmtDate(iso) + " · " + t("tl." + gate),
-                Timeline.GATE_COLOR[gate]);
+      /* evento da estreia: um só para o dia todo vai no título; se o dia
+         mistura eventos (ou só alguns têm), cada card mostra o seu */
+      const evs = gate === "backgrounds" ? [] : entries.map(e => RelEvents.of(e, gate));
+      const uniq = [...new Set(evs.filter(Boolean))];
+      const oneEvent = uniq.length === 1 && evs.every(Boolean) ? uniq[0] : "";
+      sheetHead(sheet, fmtDate(iso) + " · " + t("tl." + gate) +
+                (oneEvent ? " · " + oneEvent : ""), Timeline.GATE_COLOR[gate]);
       sheet.appendChild(el("div", "small dim",
         entries.length === 1 ? t("tl.debut1") : t("tl.debuts", { n: entries.length })));
 
@@ -986,6 +991,8 @@ const DayPanel = {
         card.appendChild(el("span", "dexno", String(e.num).padStart(4, "0")));
         card.appendChild(Sprites.img(e, shiny));
         card.appendChild(el("div", "nm", nameOf(e)));
+        const ev = !oneEvent && RelEvents.of(e, gate);
+        if (ev) card.appendChild(el("div", "ev", ev));
         if (mk && Store.has(e.id, mk)) card.classList.add("got");
         card.addEventListener("click", () => Detail.openEntry(e));
         g.appendChild(card);
@@ -1679,7 +1686,10 @@ const Detail = {
 
       const dl = el("div", "datelist");
       for (const g of Agg.skeleton.dateKeys) {
-        dl.append(el("span", "k", t("tl." + g)), el("span", "v", fmtDate(entry.debut[g])));
+        const v = el("span", "v", fmtDate(entry.debut[g]));
+        const ev = RelEvents.of(entry, g);
+        if (ev) v.appendChild(el("span", "ev", " · " + ev));
+        dl.append(el("span", "k", t("tl." + g)), v);
       }
       sheet.appendChild(dl);
 
