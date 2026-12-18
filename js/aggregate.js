@@ -573,29 +573,63 @@ const Agg = {
     return [...g];
   },
 
+  /* def.parts.costume -> um slot por FANTASIA (entrada), não por número.
+     def.gender "mf" = "♂ + ♀": um slot por número e, nas espécies com
+     diferença visual de gênero, a fêmea vira um slot a mais (living dex
+     com diferenças de sexo). Com fantasia, "mf" separa o par ♂/♀ da
+     fantasia em dois slots; sem ele o par conta como um.
+     slot = chave da marca em Store.customMarks: o número (dex) ou o id
+     da entrada (fantasias e as fêmeas extras do "mf"). */
   customItems(tierId) {
     const def = Store.customTiers.find(x => x.id === tierId);
     if (!def) return [];
     const gates = this.customGates(def);
+    const g = def.gender === "mf" ? "" : def.gender;
+    const entryOk = e =>
+      gates.every(gt => this.released(e, gt)) &&
+      (!def.parts.lucky || e.flags.indexOf("notrade") === -1) &&
+      (!g || this.allowedGenders(e).indexOf(g) !== -1);
     const out = [];
+    const push = (slot, num, region, entries, display, scope) => out.push({
+      key: tierId + ":" + slot, slot, num, region, scope,
+      entries, display, target: display,
+      released: true,
+      got: Store.customHas(tierId, slot)
+    });
+
+    if (def.parts.costume) {
+      for (const e of this.skeleton.entries) {
+        if (!e.costumePt) continue;
+        if (def.gender !== "mf" && !g && /\+F$/.test(e.id)) continue;
+        if (!entryOk(e)) continue;
+        push(e.id, e.num, e.region, [e], e, "entry");
+      }
+      return reorderPikachu(out, it => it.num, it => it.display.id);
+    }
+
     for (const [num, group] of this.byNum) {
       let ok = gates.every(gt => group.some(e => this.released(e, gt)));
       if (ok && def.parts.lucky) {
         ok = group.some(e => this.released(e, "base") &&
                              e.flags.indexOf("notrade") === -1);
       }
-      if (ok && def.gender) ok = this.numHasGender(num, def.gender);
+      if (ok && g) ok = this.numHasGender(num, g);
       if (!ok) continue;
-      const base = this.baseEntry(num, group);
-      out.push({
-        key: tierId + ":" + num, num,
-        region: this.dexRegion.get(num),
-        entries: group, display: base, target: base,
-        released: true,
-        got: Store.customHas(tierId, num)
-      });
+      let base = this.baseEntry(num, group);
+      /* dex só de fêmeas: mostra a arte feminina quando existe */
+      if (g === "f") base = group.find(e => e.id === base.id + "+F") || base;
+      if (def.gender === "mf") {
+        /* fêmea com arte própria = a entrada +F da forma base */
+        const fem = group.find(e => e.id === base.id + "+F");
+        if (fem) {
+          push(num, num, this.dexRegion.get(num), [base], base, "entry");
+          if (entryOk(fem)) push(fem.id, num, this.dexRegion.get(num), [fem], fem, "entry");
+          continue;
+        }
+      }
+      push(num, num, this.dexRegion.get(num), group, base, "dex");
     }
-    out.sort((a, b) => a.num - b.num);
+    out.sort((a, b) => a.num - b.num || (a.slot === a.num ? -1 : 1));
     return out;
   },
 

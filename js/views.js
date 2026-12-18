@@ -1065,24 +1065,28 @@ const CUSTOM_PARTS = [
   ["shiny", "sparkle", "#E0A21B"], ["lucky", "clover", "#EE7B22"],
   ["shadow", "flame", "#7A4CC0"], ["purified", "purify", "#22AEBC"],
   ["dmax", "dmax", "#C6317B"], ["perfect", "star", "#E14B62"],
-  ["xxl", "xxl", "#3A6FB0"], ["xxs", "xxs", "#8659C5"]
+  ["xxl", "xxl", "#3A6FB0"], ["xxs", "xxs", "#8659C5"],
+  ["costume", "hat", "#C4772B"]
 ];
 const PART_LABEL = k => ({
   shiny: t("tl.shiny"), lucky: t("e.lucky"), shadow: t("tl.shadow"),
   purified: t("e.purified"), dmax: t("tl.dmax"), perfect: t("e.perfect"),
-  xxl: "XXL", xxs: "XXS"
+  xxl: "XXL", xxs: "XXS", costume: t("living.costume")
 }[k] || k);
+
+const GENDER_LABEL = g => g === "f" ? "♀" : g === "m" ? "♂" : t("living.mfGender");
 
 /* def salva -> objeto de exibição no formato dos tiers embutidos */
 function customTierView(def) {
   const first = CUSTOM_PARTS.find(([k]) => def.parts[k]);
   const bits = Object.keys(def.parts).filter(k => def.parts[k]).map(PART_LABEL);
-  if (def.gender) bits.push(def.gender === "f" ? "♀" : "♂");
+  if (def.gender) bits.push(GENDER_LABEL(def.gender));
   return {
     key: def.id, custom: true, def,
     scope: "dex", mark: null,
     color: first ? first[2] : "#7c5cd6",
-    icon: first ? first[1] : (def.gender === "f" ? "female" : "male"),
+    icon: first ? first[1] : (def.gender === "f" ? "female" :
+                              def.gender === "mf" ? "genders" : "male"),
     label: bits.join(" + ") || "?"
   };
 }
@@ -1237,7 +1241,8 @@ const Living = {
         const card = el("div", "mon");
         card.appendChild(el("span", "dexno", String(it.num).padStart(4, "0")));
         card.appendChild(Sprites.img(it.display, shinyLook));
-        card.appendChild(el("div", "nm", labelFor(it, pseudoCat)));
+        card.appendChild(el("div", "nm",
+          it.scope === "entry" ? nameOf(it.display) : labelFor(it, pseudoCat)));
         /* se está registrado mas não vivo, mostra — é o caso clássico */
         if (it.entries.some(e2 => Store.has(e2.id, "caught"))) {
           const tag = el("div", "small");
@@ -1253,7 +1258,7 @@ const Living = {
         q.addEventListener("click", ev => {
           ev.stopPropagation();
           const nowOn = tier.custom
-            ? Store.customToggle(tier.key, it.num)
+            ? Store.customToggle(tier.key, it.slot)
             : Store.toggle(it.target.id, tier.mark);
           q.classList.toggle("on", nowOn);
           card.classList.toggle("got", nowOn);
@@ -1285,7 +1290,8 @@ const Living = {
       row.appendChild(c);
     }
     const gsel = el("select");
-    for (const [v, lbl] of [["", t("living.anyGender")], ["m", "♂"], ["f", "♀"]]) {
+    for (const [v, lbl] of [["", t("living.anyGender")], ["m", "♂"], ["f", "♀"],
+                           ["mf", t("living.mfGender")]]) {
       const o = el("option", null, lbl); o.value = v;
       if (st.gender === v) o.selected = true;
       gsel.appendChild(o);
