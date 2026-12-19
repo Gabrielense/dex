@@ -960,7 +960,7 @@ const DayPanel = {
   open(iso, entries, gate) {
     openSheet(sheet => {
       /* evento da estreia: um só para o dia todo vai no título; se o dia
-         mistura eventos (ou só alguns têm), cada card mostra o seu */
+         mistura eventos, os cards ficam agrupados sob o nome de cada evento */
       const evs = gate === "backgrounds" ? [] : entries.map(e => RelEvents.of(e, gate));
       const uniq = [...new Set(evs.filter(Boolean))];
       const oneEvent = uniq.length === 1 && evs.every(Boolean) ? uniq[0] : "";
@@ -982,22 +982,31 @@ const DayPanel = {
         return;
       }
 
-      const g = el("div", "grid");
-      g.style.marginTop = "10px";
       const shiny = gate.indexOf("hiny") !== -1 || gate === "shiny";
       const mk = GATE_MARK[gate];
+      const groups = new Map();
       for (const e of entries.slice().sort((a, b) => a.num - b.num)) {
-        const card = el("div", "mon");
-        card.appendChild(el("span", "dexno", String(e.num).padStart(4, "0")));
-        card.appendChild(Sprites.img(e, shiny));
-        card.appendChild(el("div", "nm", nameOf(e)));
-        const ev = !oneEvent && RelEvents.of(e, gate);
-        if (ev) card.appendChild(el("div", "ev", ev));
-        if (mk && Store.has(e.id, mk)) card.classList.add("got");
-        card.addEventListener("click", () => Detail.openEntry(e));
-        g.appendChild(card);
+        const ev = oneEvent ? "" : RelEvents.of(e, gate);
+        if (!groups.has(ev)) groups.set(ev, []);
+        groups.get(ev).push(e);
       }
-      sheet.appendChild(g);
+      /* os sem evento conhecido vão por último, sem título */
+      const keys = [...groups.keys()].sort((a, b) => (a === "") - (b === ""));
+      for (const ev of keys) {
+        if (ev) sheet.appendChild(el("div", "ev-head", ev));
+        const g = el("div", "grid");
+        g.style.marginTop = ev ? "4px" : "10px";
+        for (const e of groups.get(ev)) {
+          const card = el("div", "mon");
+          card.appendChild(el("span", "dexno", String(e.num).padStart(4, "0")));
+          card.appendChild(Sprites.img(e, shiny));
+          card.appendChild(el("div", "nm", nameOf(e)));
+          if (mk && Store.has(e.id, mk)) card.classList.add("got");
+          card.addEventListener("click", () => Detail.openEntry(e));
+          g.appendChild(card);
+        }
+        sheet.appendChild(g);
+      }
     });
   }
 };

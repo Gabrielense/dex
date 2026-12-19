@@ -446,7 +446,9 @@ select:focus,input:focus{outline:2px solid var(--lens-blue);outline-offset:1px}
   box-shadow:0 -10px 40px rgba(0,0,0,.28);
 }
 @media(min-width:760px){
-  .sheet{inset:auto auto 18px 50%;transform:translateX(-50%);width:min(740px,94vw);
+  /* no computador abre no meio da tela (no celular continua subindo de baixo) */
+  .sheet{inset:50% auto auto 50%;transform:translate(-50%,-50%);width:min(740px,94vw);
+    max-height:min(80vh,760px);
     border-radius:16px;border:1px solid var(--line);border-top:4px solid var(--dex-red)}
 }
 .sheet-head{display:flex;align-items:center;gap:10px;margin-bottom:11px}
@@ -479,7 +481,7 @@ select:focus,input:focus{outline:2px solid var(--lens-blue);outline-offset:1px}
 .datelist .k{color:var(--dim)}
 .datelist .v{font-variant-numeric:tabular-nums}
 .datelist .v .ev{color:var(--dim);font-variant-numeric:normal}
-.mon .ev{font-size:10px;line-height:1.2;margin-top:3px;color:var(--dim);opacity:.85}
+.sheet .ev-head{font-size:12.5px;font-weight:700;color:var(--dim);margin:14px 2px 0;letter-spacing:.2px}
 
 /* =========================== tela de dados =========================== */
 .dropzone{

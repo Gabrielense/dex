@@ -751,10 +751,19 @@ const Agg = {
    (fêmea de fantasia com gênero) herdam o evento da linha sem +F. */
 const RelEvents = {
   URL: "https://raw.githubusercontent.com/Gabrielense/pogorewind/main/release_events.csv",
+  /* nome oficial em português e tipo de cada evento (Event,Evento,Type) */
+  NAMES_URL: "https://raw.githubusercontent.com/Gabrielense/pogorewind/main/event_names.csv",
+  names: Object.create(null),
   COL: { base: "Estreia", shiny: "Brilhante", shadow: "Sombroso",
          shadowShiny: "Sombroso Brilhante", dmax: "Dinamax", dmaxShiny: "Dinamax Brilhante" },
   map: null,
   async load() {
+    fetch(this.NAMES_URL, { cache: "no-cache" }).then(r => r.ok ? r.text() : "").then(txt => {
+      for (const line of txt.split(/\r?\n/).slice(1)) {
+        const p = line.split(",");
+        if (p.length >= 3) this.names[p[0]] = { pt: p[1], type: p[2] };
+      }
+    }).catch(() => {});
     try {
       const r = await fetch(this.URL, { cache: "no-cache" });
       if (!r.ok) return;
@@ -773,8 +782,14 @@ const RelEvents = {
   of(entry, gate) {
     if (!this.map || !this.COL[gate]) return "";
     const id = entry.id.replace(/\+F$/, "").replace(/^(0025-00-00-)(\d\d)$/, "$10$2");
-    const hit = this.map[id + "|" + this.COL[gate]];
-    return hit && hit.date === entry.debut[gate] ? hit.event : "";
+    /* formas que só existem na planilha (padrões de Scatterbug/Spewpa) usam a espécie */
+    const hit = this.map[id + "|" + this.COL[gate]] || this.map[id.split("-")[0] + "|" + this.COL[gate]];
+    return hit && hit.date === entry.debut[gate] ? this.label(hit.event) : "";
+  },
+  /* nome do evento no idioma da página */
+  label(en) {
+    const n = this.names[en];
+    return LANG === "pt" && n && n.pt ? n.pt : en;
   }
 };
 
